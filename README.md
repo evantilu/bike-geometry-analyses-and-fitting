@@ -82,8 +82,8 @@ images/                           ← 官方幾何截圖（Reacto IV、AD9 幾�
 ## 在新 session 繼續
 
 1. 讀這份 README，需要細節再讀 `doc/` 和 `widgets/`。
-2. 改 `doc/geometry-and-fitting.md` 或 `widgets/*.jsx`，然後 commit + push。
-3. 更新 claude.ai 上的網頁（artifact slug `0fcd99d8-a3ba-47ec-82b7-3d891ed0d9c9`）：
+2. 改 `doc/geometry-and-fitting.md` 或 `widgets/*.jsx`，然後 commit + push，GitHub Pages 會自動更新。`.nojekyll` 不能刪，刪了 md 檔會被 Jekyll 轉掉，網頁就讀不到。
+3. （選擇性）更新 claude.ai 上的備用版（artifact slug `0fcd99d8-a3ba-47ec-82b7-3d891ed0d9c9`）：
    - 用 claude-artifacts 的 `publish_files`，帶 `slug` 和 `base_version`（先用 `get_artifact` 拿）。
    - 把改過的檔案以相同路徑（`as`）重新發布。
    - 新增的檔案也一起送。
