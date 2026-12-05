@@ -6,7 +6,7 @@ Dec 4, 2026 · @Evan Ting I Lu
 
 五台車架以五通對齊疊在一起：游標移到車管、頭管頂端或輪軸會顯示數字，下方表格同步標示；點上方色塊可隱藏或顯示該車。
 
-[▶ 互動幾何疊圖（車架＋把手＋座墊）— 原始碼：widgets/geometry-overlay.jsx，在 Claude Doc 裡才能互動](../widgets/geometry-overlay.jsx)
+[▶ 互動幾何疊圖（車架＋把手＋座墊）— 原始碼：widgets/geometry-overlay.jsx](../widgets/geometry-overlay.jsx)
 
 **重要數字（以 Reach、Stack 計算，座墊固定在 CAAD10 58 的位置）**
 
@@ -115,7 +115,7 @@ AD9 L 和 Reacto IV M 幾乎是同一個車頭位置（Stack 553／557、Reach �
 
 ### Merida Reacto 第四代（官網）
 
-*（圖片：Merida Reacto 第四代官方幾何表與幾何圖 —— 只在 Claude Doc 裡）*
+![Merida Reacto 第四代官方幾何表與幾何圖](../images/reacto-iv-official-geometry.png)
 
 | 代號 | 項目 | 3XS | XXS | XS | S | M | L | XL |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -136,9 +136,9 @@ AD9 L 和 Reacto IV M 幾乎是同一個車頭位置（Stack 553／557、Reach �
 
 ### XDS X-LAB AD9（官網）
 
-*（圖片：XDS AD9 官方幾何圖與基本幾何 —— 只在 Claude Doc 裡）*
+![XDS AD9 官方幾何圖與基本幾何](../images/ad9-official-geometry.png)
 
-*（圖片：XDS AD9 官方配件幾何 —— 只在 Claude Doc 裡）*
+![XDS AD9 官方配件幾何](../images/ad9-official-components.png)
 
 | 代號 | 項目 | XS | S | M | L | XL |
 | --- | --- | --- | --- | --- | --- | --- |

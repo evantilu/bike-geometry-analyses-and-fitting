@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>公路車幾何與 Fitting</title>
+<style>
+/* VOICE: calm reference document, tables first-class
+   IDEA: a fitter's spec sheet — content comes from doc/*.md, figures from widgets/*.jsx
+   PICTURE: the interactive geometry overlay, near the top
+   COLOUR and TYPE: black on white / light on near-black; chart hues as theme tokens
+   LAYOUT: one column, 860px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16171a);--ink:light-dark(#1b1c1f,#ececee);--quiet:light-dark(#62656c,#a3a6ad);--line:light-dark(#e3e4e7,#2e3036);--soft:light-dark(#f5f6f7,#1f2125);
+--cds-text-primary:var(--ink);--cds-text-secondary:var(--quiet);--cds-chart-grid:var(--line);--cds-chart-axis:light-dark(#9a9ca3,#5d6068);--cds-chart-reference:light-dark(#8a8d94,#7d8088);--cds-chart-reference-tint:light-dark(rgba(60,110,220,.08),rgba(120,160,255,.12));--cds-chart-muted:light-dark(#b9bbc1,#4a4d55);--cds-surface-popover:light-dark(#ffffff,#24262b);
+--cds-chart-categorical-1:light-dark(#2f6fdb,#5b9bff);--cds-chart-categorical-2:light-dark(#e2672b,#ff8a50);--cds-chart-categorical-3:light-dark(#1f9e6e,#3cc68f);--cds-chart-categorical-4:light-dark(#22386b,#8fa6e0);--cds-chart-categorical-5:light-dark(#c4467a,#ff7aa8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,16px) 80px}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;text-wrap:balance;margin:0 0 6px}
+h2{font-size:22px;margin:44px 0 12px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:28px 0 10px}
+a{color:var(--cds-chart-categorical-1)}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:12px 0}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;white-space:nowrap}
+th{background:var(--soft)}
+.scroll{overflow-x:auto}
+img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.widget{margin:18px 0}.widget svg{width:100%;height:auto;display:block}
+.status{color:var(--quiet);font-size:14px}
+.err{color:#c0392b;white-space:pre-wrap;font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<p class="status" id="status">載入中…（內容來自 doc/geometry-and-fitting.md，圖來自 widgets/*.jsx）</p>
+<article id="doc"></article>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.24.7/babel.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+{
+  // Minimal stand-in for the Claude Docs widget runtime: <claude.Visualize sources={...}>{fn}</claude.Visualize>
+  const datum = () => ({});
+  const Visualize = ({sources, children}) => {
+    const args = {datum};
+    for (const k of Object.keys(sources || {})) args[k] = sources[k].data;
+    return children(args);
+  };
+  const claude = {Visualize};
+
+  const loadWidget = async (path) => {
+    const src = await (await fetch(path)).text();
+    const body = src.trim().replace(/^export default/, 'return');
+    const js = Babel.transform(body, {presets: ['react'], parserOpts: {allowReturnOutsideFunction: true}}).code;
+    return new Function('React', 'claude', js)(React, claude);
+  };
+
+  const status = document.getElementById('status');
+  const doc = document.getElementById('doc');
+  (async () => {
+    try {
+      const md = await (await fetch('doc/geometry-and-fitting.md')).text();
+      doc.innerHTML = marked.parse(md.replaceAll('](../', ']('));
+      for (const t of doc.querySelectorAll('table')) { const w = document.createElement('div'); w.className = 'scroll'; t.replaceWith(w); w.appendChild(t); }
+      const links = [...doc.querySelectorAll('a[href$=".jsx"]')];
+      for (const a of links) {
+        const host = document.createElement('div');
+        host.className = 'widget';
+        const p = a.closest('p') || a;
+        p.replaceWith(host);
+        try {
+          const W = await loadWidget(a.getAttribute('href'));
+          ReactDOM.createRoot(host).render(React.createElement(W));
+        } catch (e) {
+          host.innerHTML = '';
+          const m = document.createElement('div'); m.className = 'err'; m.textContent = a.getAttribute('href') + '：' + e.message; host.appendChild(m);
+        }
+      }
+      status.remove();
+    } catch (e) {
+      status.className = 'err';
+      status.textContent = '載入失敗：' + e.message + '（要用網頁伺服器開，例如 python3 -m http.server，直接雙擊檔案不行）';
+    }
+  })();
+}
+</script>
+</body>
+</html>

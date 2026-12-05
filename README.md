@@ -1,15 +1,22 @@
 # 公路車幾何分析與 Fitting
 
-## 👉 [打開互動頁面（Claude Doc）](https://claude.ai/artifact/CkNpPb5RVbwrRt8pjimDUn)
+## 👉 [打開互動網頁](https://claude.ai/artifact/2xBdv4AB47C3YrGEkjxefa)
 
-> **https://claude.ai/artifact/CkNpPb5RVbwrRt8pjimDUn**
-> 互動疊圖（車架＋把手＋座墊，游標停留看數字）、官方幾何圖、全尺寸表都在這個頁面。頁面目前是私人的，只有 Evan 的帳號能開。
+> **https://claude.ai/artifact/2xBdv4AB47C3YrGEkjxefa**
+> 完整的互動頁面：車架、把手、座墊疊圖（游標停留看數字）、名詞圖解、官方幾何圖、全尺寸表。頁面目前是私人的，只有 Evan 的帳號開得了。
+
+本機也能開：在 repo 根目錄執行 `python3 -m http.server`，再開 http://localhost:8000 （直接雙擊 index.html 不行，因為頁面要讀取同目錄的檔案）。
 
 ---
 
-這個 repo 是那份 Claude Doc 的快照，加上繼續討論需要的背景（身體數據、目前設定、算法和假設），讓新的工作 session 讀完就能接著做。
+**這個 repo 本身就是網頁的原始碼，也是 source of truth：**
 
-**Source of truth 是 Claude Doc。** repo 是備份兼交接。改了 Doc 之後，記得把變動同步回這裡（做法見最後一節）。
+- `index.html` 只是外殼。
+- 內容都來自 `doc/geometry-and-fitting.md`（文字、表格、圖片）和 `widgets/*.jsx`（互動圖）。
+
+改內容就改這些檔案，網頁會跟著變，不需要 build。
+
+舊的 Claude Doc 版（https://claude.ai/artifact/CkNpPb5RVbwrRt8pjimDUn ）停在 2026-12-05，不再同步。
 
 ## 目前的結論（2026-12-05）
 
@@ -42,14 +49,23 @@
 
 ```
 README.md                         ← 你在這裡
-doc/geometry-and-fitting.md       ← Claude Doc 全文匯出（表格、名詞、來源）；圖片和互動元件只有連結
+index.html                        ← 網頁外殼：把 md 轉成 HTML，並把指向 .jsx 的連結換成互動圖
+doc/geometry-and-fitting.md       ← 頁面全文（表格、名詞、來源）；在 GitHub 上也能直接讀
 widgets/geometry-overlay.jsx      ← 互動疊圖：車架＋墊圈＋把立＋把手＋座墊＋目標握把（所有數據都在檔案開頭的 sources）
 widgets/terms-diagram.jsx         ← 幾何名詞圖解（中英對照）
 widgets/frame-position-vs-caad58.jsx ← 舊的點圖（座高 74.2、座管後移相同的舊算法，僅供參考）
 widgets/caad10-letter-diagram.jsx ← CAAD10 型錄 A–O 代號示意圖
+images/                           ← 官方幾何截圖（Reacto IV、AD9 幾何與配件）
 ```
 
-widgets 是 Claude Docs 的 widget 原始碼（JSX、`claude.Visualize`），只在 Claude Doc 裡跑得起來，不是獨立網頁。
+**互動圖的運作方式：**
+- 每個 widget 是一個 React 元件（JSX），沿用 Claude Docs 的寫法：`<claude.Visualize sources={...}>{fn}</claude.Visualize>`。
+- `index.html` 用 React＋Babel（CDN）即時編譯，並提供一個極簡的 `claude.Visualize` 替身（把 `sources` 裡的 data 傳給繪圖函式）。
+- 顏色用 `--cds-*` CSS 變數，深色模式在 `index.html` 裡定義。
+
+**要加新的互動圖：**
+1. 新增 `widgets/xxx.jsx`，寫法照現有檔案（`export default () => ...`，可以用 `React.useState`）。
+2. 在 md 裡寫一行只含連結的段落：`[▶ 圖名](../widgets/xxx.jsx)`。
 
 ## 算法與假設（改數字前先看）
 
@@ -66,20 +82,12 @@ widgets 是 Claude Docs 的 widget 原始碼（JSX、`claude.Visualize`），只
 ## 在新 session 繼續
 
 1. 讀這份 README，需要細節再讀 `doc/` 和 `widgets/`。
-2. 要改互動頁面，用 **Claude Docs connector**：
-   - Doc id：`5f22f3de-464f-4b11-871c-10070ff1cceb`，container `{"kind":"project","id":"5f22f3de-464f-4b11-871c-10070ff1cceb"}`
-   - Tab（file）id：`fd749a5c-3084`；body node：`5358694f-485b`
-   - Widget node ids：
-     - 互動疊圖 `8a1fe675-c82f`
-     - 名詞圖解 `7120bab6-f1a2`
-     - 舊點圖 `96b5f745-b420`
-     - CAAD10 代號圖 `e5a81cc5-438a`
-   - 改 widget：`read`（engine `widget`）拿到 code 和 pub → `update` 用 `draft-edit`（小改）或 `draft` + `basePub`（整份）→ `read` 加 `{"kind":"screenshot"}` 看一下 → `update` `{"kind":"publish"}`。
-   - Doc 上的留言用 `query` utterance 讀，回覆用 `create` utterance（parent = 留言串第一則的 id）。
-3. **改完同步回 repo：**
-   - 匯出 tab 為 markdown 覆蓋 `doc/geometry-and-fitting.md`。
-   - 把改過的 widget code 貼回對應的 `widgets/*.jsx`。
-   - commit + push。
+2. 改 `doc/geometry-and-fitting.md` 或 `widgets/*.jsx`，然後 commit + push。
+3. 更新 claude.ai 上的網頁（artifact slug `0fcd99d8-a3ba-47ec-82b7-3d891ed0d9c9`）：
+   - 用 claude-artifacts 的 `publish_files`，帶 `slug` 和 `base_version`（先用 `get_artifact` 拿）。
+   - 把改過的檔案以相同路徑（`as`）重新發布。
+   - 新增的檔案也一起送。
+4. 驗證：可以用 node 安裝 `@babel/standalone`、`react`、`react-dom`，對每個 widget 跑 `renderToString`，確認沒有語法或執行錯誤。
 
 ## 工作偏好（Evan）
 
