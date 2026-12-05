@@ -53,7 +53,7 @@ img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;ba
   const claude = {Visualize};
 
   const loadWidget = async (path) => {
-    const src = await (await fetch(path)).text();
+    const src = await (await fetch(path, {cache: 'no-cache'})).text();
     const body = src.trim().replace(/^export default/, 'return');
     const js = Babel.transform(body, {presets: ['react'], parserOpts: {allowReturnOutsideFunction: true}}).code;
     return new Function('React', 'claude', js)(React, claude);
@@ -63,7 +63,7 @@ img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;ba
   const doc = document.getElementById('doc');
   (async () => {
     try {
-      const md = await (await fetch('doc/geometry-and-fitting.md')).text();
+      const md = await (await fetch('doc/geometry-and-fitting.md', {cache: 'no-cache'})).text();
       doc.innerHTML = marked.parse(md.replaceAll('](../', ']('));
       for (const t of doc.querySelectorAll('table')) { const w = document.createElement('div'); w.className = 'scroll'; t.replaceWith(w); w.appendChild(t); }
       const links = [...doc.querySelectorAll('a[href$=".jsx"]')];
